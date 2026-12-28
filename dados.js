@@ -15,9 +15,11 @@ var Dados = (() => {
   function poe(r) { // edição feita aqui
     const v = rec.get(r.id), n = limpa(r); n.u = Math.max(Date.now(), (v?.u || 0) + 1); rec.set(n.id, n); fila.db.add(n.id); fila.nuvem.add(n.id); agenda(); mandaDb(); marcaNuvem(3500); avisa(); return n;
   }
+  const chEv = r => Object.entries(r.ev || {}).map(([k, v]) => k + (v ? 1 : 0)).sort().join();
+  const igual = (a, b) => a.k === 'a' ? chEv(a) === chEv(b) : a.u === b.u; // o mesmo conteúdo, para não regravar à toa
   function recebe(r, de) { // veio de fora; devolve true se mudou algo aqui
     if (!r || !r.id || !r.k) return false; const v = rec.get(r.id), w = Core.funde(v, r); let m = false;
-    if (w !== v) { rec.set(r.id, w); m = true; agenda(); } if (w !== r) fila[de].add(r.id); else fila[de].delete(r.id); if (m) fila[de === 'db' ? 'nuvem' : 'db'].add(r.id); return m;
+    if (w !== v) { rec.set(r.id, w); m = true; agenda(); } if (w === r || igual(w, r)) fila[de].delete(r.id); else fila[de].add(r.id); if (m) fila[de === 'db' ? 'nuvem' : 'db'].add(r.id); return m;
   }
   /* ---------- Claude: banco do artefato, em tempo real ---------- */
   let voo = 0; const emVoo = new Set(); let espera = 0;
@@ -58,7 +60,7 @@ var Dados = (() => {
   async function peloConector() {
     const D = (await chama('get_values', { range: 'dados!A2:B' })).values || [], A = (await chama('get_values', { range: 'acoes!A2:A' })).values || []; let m = false; const onde = new Map();
     D.forEach((l, i) => { if (!l[1]) return; let r; try { r = JSON.parse(l[1]); } catch { return; } const v = onde.get(r.id); if (!v || r.u >= v.u) onde.set(r.id, { i, u: r.u, j: l[1] }); m = recebe(r, 'nuvem') || m; });
-    m = acoes(A) || m; const troca = [], novas = []; for (const r of rec.values()) { const o = onde.get(r.id); if (!o) novas.push(r); else if (r.u > o.u || (r.k === 'a' && JSON.stringify(r) !== o.j && r.u >= o.u)) troca.push([o.i, r]); }
+    m = acoes(A) || m; const troca = [], novas = []; for (const r of rec.values()) { const o = onde.get(r.id); if (!o) novas.push(r); else if (r.k === 'a' ? !igual(r, JSON.parse(o.j)) : r.u > o.u) troca.push([o.i, r]); }
     if (troca.length > 6) { const T = new Map(troca); const ini = Math.min(...T.keys()), f = Math.max(...T.keys()); for (let a = ini; a <= f; a += 80) { const b = Math.min(f, a + 79), v = []; for (let i = a; i <= b; i++) { const r = T.get(i) || (() => { try { return JSON.parse(D[i][1]); } catch { return null; } })(); v.push(r ? linha(r) : D[i]); } if ([...T.keys()].some(k => k >= a && k <= b)) await chama('update_values', { range: `dados!A${a + 2}:K${b + 2}`, values: v }); } }
     else for (const [i, r] of troca) await chama('update_values', { range: `dados!A${i + 2}:K${i + 2}`, values: [linha(r)] });
     for (let a = 0; a < novas.length; a += 80) await chama('append_values', { range: 'dados!A1:K1', values: novas.slice(a, a + 80).map(linha) });
