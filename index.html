@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-ap="claro">
+<head>
+<meta charset="utf-8">
+<title>Tarefas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Tarefas com datas, recorrência, etiquetas, filtros e calendário">
+<meta name="tf-pwa" content="1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tarefas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0062ff">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topo"><a class="marca" href="#hoje"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg></i>Tarefas</a><div id="cab"></div><button id="estado" aria-label="Situação da sincronização"></button></header>
+<div id="corpo"><aside id="lado" aria-label="Navegação"></aside><main></main></div>
+<nav id="abas" aria-label="Principal"></nav>
+<button id="mais" aria-label="Adicionar tarefa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="barsel" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="veu" hidden></div><div id="pop" hidden></div>
+<dialog id="dt" aria-label="Tarefa"></dialog><dialog id="da" aria-label="Adicionar tarefa"></dialog><dialog id="dg"></dialog>
+<script src="core.js"></script>
+<script src="dados.js"></script>
+<script src="base.js"></script>
+<script src="telas.js"></script>
+<script src="tarefa.js"></script>
+<script src="acoes.js"></script>
+</body>
+</html>
